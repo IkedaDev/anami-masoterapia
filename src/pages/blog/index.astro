@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/HomeLayout.astro';
 import BlogCard from '../../components/home/BlogCard.astro';
 
-const posts = await getCollection('blog');
+const posts = await getCollection('blog', ({ data }) => !data.draft);
 // Ordenamos por fecha descendente
 const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---

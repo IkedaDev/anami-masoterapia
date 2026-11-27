@@ -3,22 +3,92 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
   canonicalURL?: string;
 }
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://temucomasajes.cl';
+const defaultImagePath = '/images/p2-s2-1.jpeg';
+const defaultImageUrl = `${siteUrl}${defaultImagePath}`;
+const defaultImageAlt = 'Anette Lagos, masoterapeuta certificada en Anami Masoterapia, Temuco y Padre las Casas';
 
 const { 
   title, 
   description, 
-  image = 'https://raw.githubusercontent.com/IkedaDev/anami-masoterapia-old/refs/heads/main/src/assets/images/p2-s2-1.jpeg', // Asegúrate de tener una imagen por defecto en /public
+  image = defaultImagePath,
+  imageAlt = defaultImageAlt,
   canonicalURL = Astro.url.href,
 } = Astro.props;
 
 const siteName = "Anami Masoterapia";
+const resolvedImageUrl = new URL(image, siteUrl).href;
+const isDefaultImage = resolvedImageUrl === defaultImageUrl;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      "url": siteUrl,
+      "name": siteName,
+      "inLanguage": "es-CL"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": `${siteUrl}/#primaryimage`,
+      "url": resolvedImageUrl,
+      "contentUrl": resolvedImageUrl,
+      ...(isDefaultImage ? { "width": 1080, "height": 1350 } : {}),
+      "caption": imageAlt
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${canonicalURL}#webpage`,
+      "url": canonicalURL,
+      "name": `${title} | ${siteName}`,
+      "description": description,
+      "isPartOf": { "@id": `${siteUrl}/#website` },
+      "primaryImageOfPage": { "@id": `${siteUrl}/#primaryimage` },
+      "image": { "@id": `${siteUrl}/#primaryimage` },
+      "inLanguage": "es-CL"
+    },
+    {
+      "@type": ["LocalBusiness", "HealthAndBeautyBusiness"],
+      "@id": `${siteUrl}/#business`,
+      "name": siteName,
+      "image": [defaultImageUrl],
+      "url": siteUrl,
+      "telephone": "+56963564897",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Newuen Antu 962",
+        "addressLocality": "Temuco",
+        "addressRegion": "Araucanía",
+        "addressCountry": "CL"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -38.7397,
+        "longitude": -72.5901
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "09:00",
+          "closes": "23:00"
+        }
+      ]
+    }
+  ]
+};
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta name="generator" content={Astro.generator} />
 
@@ -32,17 +102,29 @@ const siteName = "Anami Masoterapia";
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content="es_CL" />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={resolvedImageUrl} />
+<meta property="og:image:secure_url" content={resolvedImageUrl} />
+<meta property="og:image:alt" content={imageAlt} />
+{isDefaultImage && (
+  <>
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1080" />
+    <meta property="og:image:height" content="1350" />
+  </>
+)}
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={resolvedImageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
 <!-- Carga de fuentes optimizada (Outfit) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,34 +142,4 @@ const siteName = "Anami Masoterapia";
   rel="stylesheet"
 />
 
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "MassageBusiness",
-    "name": "Anami Masoterapia",
-    "image": "https://temucomasajes.cl/logo.png",
-    "@id": "https://temucomasajes.cl",
-    "url": "https://temucomasajes.cl",
-    "telephone": "+56963564897",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Newuen Antu 962",
-      "addressLocality": "Temuco",
-      "addressRegion": "Araucanía",
-      "addressCountry": "CL"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": -38.7397,
-      "longitude": -72.5901
-    },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday","Saturday","Sunday"],
-        "opens": "09:00",
-        "closes": "23:00"
-      }
-    ]
-  }
-</script>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

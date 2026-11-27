@@ -10,6 +10,7 @@ const blogCollection = defineCollection({
     image: z.string(), // URL de la imagen principal
     category: z.enum(["Bienestar", "Salud", "Tips", "Novedades", "Belleza"]),
     featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
   }),
 });
 

@@ -5,16 +5,37 @@ interface Props {
   subtitle: string;
   description: string;
   imageUrl: string;
+  imageAlt?: string;
+  width?: number;
+  height?: number;
+  fetchpriority?: "high" | "low" | "auto";
 }
 
-const { name, subtitle, description, imageUrl } = Astro.props;
+const {
+  name,
+  subtitle,
+  description,
+  imageUrl,
+  imageAlt = name,
+  width,
+  height,
+  fetchpriority,
+} = Astro.props;
 ---
 
 <section class="an-bio">
   <div class="an-bio__container">
     <div class="an-bio__image-area">
       <div class="an-bio__blob"></div>
-      <img src={imageUrl} alt={name} class="an-bio__img" />
+      <img
+        src={imageUrl}
+        alt={imageAlt}
+        width={width}
+        height={height}
+        fetchpriority={fetchpriority}
+        decoding="async"
+        class="an-bio__img"
+      />
     </div>
     <div class="an-bio__text-area">
       <h2 class="an-bio__name">{name}</h2>
@@ -59,6 +80,7 @@ const { name, subtitle, description, imageUrl } = Astro.props;
 
     &__img {
       width: 100%;
+      height: auto;
       border-radius: $radius-lg;
       box-shadow: $shadow-soft;
       display: block;

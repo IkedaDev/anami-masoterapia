@@ -10,7 +10,7 @@ import WhatsappButton from '../components/home/WhatsappButton.astro';
 import '@ikedadev/anami-ui/dist/anami.css'; 
 import '../styles/global.css';
 
-const { title, description } = Astro.props;
+const { title, description, image, imageAlt } = Astro.props;
 
 const navLinks = [
     { text: "Inicio", href: "/#inicio" },
@@ -26,7 +26,7 @@ const navLinks = [
 <html lang="es">
 	<head>
         <GoogleAnalitycs />
-        <SeoHead title={title} description={description} />
+        <SeoHead title={title} description={description} image={image} imageAlt={imageAlt} />
 	</head>
 	<body>
         <Navbar logo="Anami Masoterapia" links={navLinks} />
