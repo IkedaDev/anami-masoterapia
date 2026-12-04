@@ -1,7 +1,7 @@
 // src/core/api/client.ts
 
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.PUBLIC_API_URL || "http://localhost:4001/v1",
+  BASE_URL: import.meta.env.PUBLIC_API_URL || "http://localhost:3000/v1",
   HEADERS: {
     "Content-Type": "application/json",
     Accept: "application/json",
