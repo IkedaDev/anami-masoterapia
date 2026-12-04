@@ -14,14 +14,14 @@
   - Sitio público SEO-first (landing, secciones editoriales, metadatos Open Graph / Twitter / JSON-LD con ambas direcciones oficiales en `SeoHead.astro`, sitemap automático y `robots.txt`).
   - Diseño editorial basado en el sistema de diseño SCSS/BEM `.an-*` internalizado en `src/styles/`.
   - Lectura en **build-time** desde `ikeda-monolith` vía `@ikedadev/sdk` (`src/lib/ikeda.ts`): catálogo de servicios, secciones dinámicas (`site_sections`: `hero`, `bio`, `hotel`, `cta`, `contact`) y blog fusionado con `src/content/blog/`.
-  - Vista pública de disponibilidad (`AnamiCalendar` en `/agenda`) consumiendo `GET ${PUBLIC_API_URL}/appointments/availability` de `anami-backend` (solo lectura + redirección a WhatsApp).
+  - Vista pública de disponibilidad (`AgendaCalendar` en `/agenda`) consumiendo `GET ${PUBLIC_API_URL}/appointments/public-schedule?from=YYYY-MM-DD&to=YYYY-MM-DD` de `anami-backend` (solo lectura + derivación a WhatsApp).
 - **NO vive aquí:**
   - Lógica financiera (`anamiShare`/`hotelShare`), reglas de cobro/comisiones, autenticación de la masoterapeuta ni panel administrativo (pertenecen a `anami-backend` y al Portal SaaS de `ikedadev-platform`).
 - **Consumo de datos actual:**
   - **Catálogo (`/`):** `getActiveServices()` en `src/lib/ikeda.ts` (`ikeda.catalog.searchItems`, `item_type = SERVICE`, `is_active = true`).
   - **Secciones (`/`):** `getPublishedSections()` en `src/lib/ikeda.ts` (1 llamada `ikeda.content.listSections({ status: 'PUBLISHED' })`) con fallback por campo hacia `src/utils/data.ts`.
   - **Blog (`/blog` y `/blog/[...slug]`):** `getMergedBlogPosts()` fusiona `ikeda.content.listArticles({ status: 'PUBLISHED' })` con Markdown local en `src/content/blog/` (gana `content-api` en caso de `slug` duplicado; los locales siguen vivos para evitar `404` en Google).
-  - **Agenda (`/agenda`):** Isla React `client:only="react"` (`AnamiCalendar.jsx`) → `ApiAppointmentRepository` → `GET ${PUBLIC_API_URL}/appointments/availability?date=YYYY-MM-DD&durationMinutes=40` (sin auth; deriva bloques ocupados desde `availableSlots` + botón WhatsApp).
+  - **Agenda (`/agenda`):** Isla React `client:load` (`src/features/agenda/components/AgendaCalendar.tsx`) → `scheduleClient.ts` (caché semanal + `AbortController`) → `GET ${PUBLIC_API_URL}/appointments/public-schedule?from=YYYY-MM-DD&to=YYYY-MM-DD` (sin auth, sin PII; motor horario dinámico en `scheduleEngine.ts` + reserva por WhatsApp).
 
 ## 3. Mapa del Repositorio (`src/`)
 
@@ -29,7 +29,7 @@
 src/
 ├── pages/
 │   ├── index.astro              # Landing SSG (getActiveServices + getPublishedSections)
-│   ├── agenda.astro             # Wrapper de /agenda + isla AnamiCalendar
+│   ├── agenda.astro             # Wrapper de /agenda + isla AgendaCalendar (pasa solo whatsappPhone)
 │   └── blog/
 │       ├── index.astro          # Listado fusionado (getMergedBlogPosts)
 │       └── [...slug].astro      # Artículo individual (content_html con set:html o Markdown local)
@@ -44,12 +44,14 @@ src/
 ├── content/
 │   ├── config.ts                # Esquema Zod de la colección 'blog'
 │   └── blog/*.md                # 7 posts Markdown locales (respaldo SEO durante migración)
-├── presentation/components/Calendar/
-│   ├── AnamiCalendar.jsx        # Única isla React (client:only="react", disponibilidad + WA)
-│   └── AnamiCalendar.css        # Estilos desktop grid + vista móvil
-├── core/api/client.ts           # Cliente GET público del navegador (PUBLIC_API_URL)
-├── domain/                      # models/ (Appointment, FeatureHotel) + repositories/
-├── infrastructure/repositories/ # ApiAppointmentRepository.ts (GET /appointments/availability)
+├── features/agenda/
+│   ├── types.ts                 # Contratos públicos de disponibilidad semanal
+│   ├── api/scheduleClient.ts    # Fetch semanal (AbortController + caché en memoria)
+│   ├── utils/                   # scheduleEngine.ts (+ test), timezone.ts, whatsapp.ts
+│   ├── components/              # AgendaCalendar.tsx, AgendaHeader, DesktopWeekGrid, MobileDayView, AgendaStates
+│   └── styles/agenda.scss       # Estilos BEM .an-agenda* sobre tokens de src/styles/
+├── core/api/client.ts           # Cliente GET público del navegador (PUBLIC_API_URL, soporta AbortSignal)
+├── domain/models/               # FeatureHotel.ts
 ├── styles/                      # main.scss, global.css, abstracts/, base/, layout/, components/
 └── utils/data.ts                # Fallbacks de las 5 secciones (hero, bio, hotel, cta, contact)
 ```
@@ -76,6 +78,7 @@ yarn dev                         # Servidor local Astro (localhost:4321)
 yarn build                       # Build estático SSG en dist/
 yarn preview                     # Previsualizar dist/ localmente
 yarn astro check                 # Verificación de tipos Astro / TypeScript
+yarn test                        # Tests unitarios del motor de agenda (node --test)
 ```
 
 ### Reglas y Workflows del Agente

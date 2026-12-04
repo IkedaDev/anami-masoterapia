@@ -21,9 +21,12 @@ const [services, sections] = await Promise.all([
 >
     <section id="inicio">
         <Hero
+            accent={sections.hero.accent}
             title={sections.hero.title}
             subtitle={sections.hero.subtitle}
             imageUrl={sections.hero.imageUrl}
+            imageAlt={sections.hero.imageAlt}
+            badgeText={sections.hero.badgeText}
             linkText={sections.hero.linkText}
             linkHref={sections.hero.linkHref}
         />
@@ -34,6 +37,8 @@ const [services, sections] = await Promise.all([
             name={sections.bio.name}
             subtitle={sections.bio.subtitle}
             description={sections.bio.description}
+            descriptionHtml={sections.bio.descriptionHtml}
+            signature={sections.bio.signature}
             imageUrl={sections.bio.imageUrl}
             imageAlt={sections.bio.imageAlt}
             width={1080}

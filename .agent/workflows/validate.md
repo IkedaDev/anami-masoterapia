@@ -12,7 +12,7 @@ Todo agente debe ejecutar este flujo de validación antes de dar por finalizada 
    ```bash
    yarn astro check
    ```
-   - Debe finalizar sin errores de tipos en `.astro`, `.ts`, `.tsx` ni en esquemas Zod de `src/content/config.ts`. *(Nota: requiere `@astrojs/check` y `typescript` instalados en `devDependencies`).*
+   - Debe finalizar sin errores de tipos en `.astro`, `.ts`, `.tsx` ni en esquemas Zod de `src/content/config.ts`.
 
 2. **Verificar compilación de producción (SSG):**
    ```bash
@@ -22,7 +22,10 @@ Todo agente debe ejecutar este flujo de validación antes de dar por finalizada 
    - Nota: Sin `IKEDA_API_URL`/`IKEDA_API_KEY` en local, `src/lib/ikeda.ts` emite un aviso y compila con fallbacks de `src/utils/data.ts` + Markdown locales. Con credenciales configuradas en producción, un fallo de `ikeda-monolith` abortará el build intencionalmente.
 
 3. **Tests automatizados:**
-   - Actualmente `package.json` **no tiene suite de tests** configurada. Si se añade un script `test` en el futuro, ejecutar `yarn test` en este paso.
+   ```bash
+   yarn test
+   ```
+   - Ejecuta los tests unitarios del motor de agenda (`src/features/agenda/utils/scheduleEngine.test.ts`) con `node --test`.
 
 4. **Revisión rápida de higiene y seguridad (P0):**
    - Confirmar que no existe `package-lock.json` ni referencias a `firebase`.

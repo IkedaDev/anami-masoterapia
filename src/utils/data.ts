@@ -1,9 +1,12 @@
 import type { FeatureHotel } from "../domain/models/FeatureHotel";
 
 export interface HeroSectionData {
+  accent: string;
   title: string;
   subtitle: string;
   imageUrl: string;
+  imageAlt: string;
+  badgeText: string;
   linkText: string;
   linkHref: string;
 }
@@ -12,6 +15,8 @@ export interface BioSectionData {
   name: string;
   subtitle: string;
   description: string;
+  descriptionHtml?: string;
+  signature: string;
   imageUrl: string;
   imageAlt: string;
 }
@@ -61,10 +66,13 @@ export const contactInfo: ContactSectionData = {
 
 export const defaultLandingSections: LandingSectionsData = {
   hero: {
+    accent: "Natural",
     title: "Bienestar y equilibrio",
     subtitle:
       "Masoterapia profesional en Temuco y Padre las Casas. Un espacio diseñado para reconectar con tu cuerpo.",
     imageUrl: "https://i.imgur.com/G48cSaP.jpeg",
+    imageAlt: "Anami Masoterapia Hero",
+    badgeText: "Relax &\nRenew",
     linkText: "Conoce más",
     linkHref: "#servicios",
   },
@@ -73,6 +81,7 @@ export const defaultLandingSections: LandingSectionsData = {
     subtitle: "Masoterapeuta Certificada",
     description:
       "El masaje no es solo una técnica, es una forma de comunicación silenciosa. Con 3 años de experiencia, me dedico a crear espacios de pausa en un mundo acelerado, especializándome en aliviar la tensión crónica y restaurar la vitalidad.",
+    signature: "Anette L.",
     imageUrl: "/images/p2-s2-1.jpeg",
     imageAlt:
       "Anette L., masoterapeuta certificada de Anami Masoterapia en Temuco y Padre las Casas",

@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test src/features/agenda/utils/scheduleEngine.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
@@ -20,6 +21,8 @@
     "react-dom": "^19.2.1"
   },
   "devDependencies": {
-    "sass-embedded": "^1.99.0"
+    "@astrojs/check": "^0.9.12",
+    "sass-embedded": "^1.99.0",
+    "typescript": "^5.8.3"
   }
 }

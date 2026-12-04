@@ -86,10 +86,81 @@ function getIkedaClient(): IkedaClient | null {
   return clientInstance;
 }
 
+function pickField(
+  source: Record<string, unknown>,
+  ...keys: string[]
+): unknown {
+  for (const key of keys) {
+    if (source[key] !== undefined && source[key] !== null) {
+      return source[key];
+    }
+  }
+  return undefined;
+}
+
 function asNonEmptyString(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim().length > 0
     ? value.trim()
     : fallback;
+}
+
+function asImageUrl(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.trim().length > 0) {
+    return value.trim();
+  }
+  if (typeof value === "object" && value !== null && "url" in value) {
+    const url = (value as { url?: unknown }).url;
+    if (typeof url === "string" && url.trim().length > 0) {
+      return url.trim();
+    }
+  }
+  return fallback;
+}
+
+function asImageAlt(
+  explicitAlt: unknown,
+  imageField: unknown,
+  fallback: string
+): string {
+  if (typeof explicitAlt === "string" && explicitAlt.trim().length > 0) {
+    return explicitAlt.trim();
+  }
+  if (
+    typeof imageField === "object" &&
+    imageField !== null &&
+    "alt" in imageField
+  ) {
+    const alt = (imageField as { alt?: unknown }).alt;
+    if (typeof alt === "string" && alt.trim().length > 0) {
+      return alt.trim();
+    }
+  }
+  return fallback;
+}
+
+function asRichText(
+  value: unknown,
+  fallbackText: string
+): { text: string; html?: string } {
+  if (typeof value === "object" && value !== null && "html" in value) {
+    const rawHtml = (value as { html?: unknown }).html;
+    if (typeof rawHtml === "string") {
+      const trimmed = rawHtml.trim();
+      const plain = trimmed
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/gi, " ")
+        .trim();
+      if (plain.length > 0) {
+        return { text: fallbackText, html: trimmed };
+      }
+    }
+  }
+
+  if (typeof value === "string" && value.trim().length > 0) {
+    return { text: value.trim() };
+  }
+
+  return { text: fallbackText };
 }
 
 function isValidHotelIcon(icon: unknown): icon is FeatureHotel["icon"] {
@@ -195,42 +266,69 @@ export async function getPublishedSections(): Promise<LandingSectionsData> {
     const cta = byKey.get("cta") ?? {};
     const contact = byKey.get("contact") ?? {};
 
+    const heroImageField = pickField(hero, "image_url", "image-url", "imageUrl");
+    const bioImageField = pickField(bio, "image_url", "image-url", "imageUrl");
+
+    const bioDescription = asRichText(
+      pickField(bio, "description"),
+      defaultLandingSections.bio.description
+    );
+
     return {
       hero: {
-        title: asNonEmptyString(hero.title, defaultLandingSections.hero.title),
+        accent: asNonEmptyString(
+          pickField(hero, "accent"),
+          defaultLandingSections.hero.accent
+        ),
+        title: asNonEmptyString(
+          pickField(hero, "title"),
+          defaultLandingSections.hero.title
+        ),
         subtitle: asNonEmptyString(
-          hero.subtitle,
+          pickField(hero, "subtitle"),
           defaultLandingSections.hero.subtitle
         ),
-        imageUrl: asNonEmptyString(
-          hero.imageUrl,
+        imageUrl: asImageUrl(
+          heroImageField,
           defaultLandingSections.hero.imageUrl
         ),
+        imageAlt: asImageAlt(
+          pickField(hero, "image_alt", "image-alt", "imageAlt"),
+          heroImageField,
+          defaultLandingSections.hero.imageAlt
+        ),
+        badgeText: asNonEmptyString(
+          pickField(hero, "badge_text", "badge-text", "badgeText"),
+          defaultLandingSections.hero.badgeText
+        ),
         linkText: asNonEmptyString(
-          hero.linkText,
+          pickField(hero, "link_text", "link-text", "linkText"),
           defaultLandingSections.hero.linkText
         ),
         linkHref: asNonEmptyString(
-          hero.linkHref,
+          pickField(hero, "link_href", "link-href", "linkHref"),
           defaultLandingSections.hero.linkHref
         ),
       },
       bio: {
-        name: asNonEmptyString(bio.name, defaultLandingSections.bio.name),
+        name: asNonEmptyString(
+          pickField(bio, "name"),
+          defaultLandingSections.bio.name
+        ),
         subtitle: asNonEmptyString(
-          bio.subtitle,
+          pickField(bio, "subtitle"),
           defaultLandingSections.bio.subtitle
         ),
-        description: asNonEmptyString(
-          bio.description,
-          defaultLandingSections.bio.description
+        description: bioDescription.text,
+        ...(bioDescription.html ? { descriptionHtml: bioDescription.html } : {}),
+        signature: asNonEmptyString(
+          pickField(bio, "signature"),
+          defaultLandingSections.bio.signature
         ),
-        imageUrl: asNonEmptyString(
-          bio.imageUrl,
-          defaultLandingSections.bio.imageUrl
-        ),
-        imageAlt: asNonEmptyString(
-          bio.imageAlt,
+        imageUrl: asImageUrl(bioImageField, defaultLandingSections.bio.imageUrl),
+        imageAlt: asImageAlt(
+          pickField(bio, "image_alt", "image-alt", "imageAlt"),
+          bioImageField,
           defaultLandingSections.bio.imageAlt
         ),
       },

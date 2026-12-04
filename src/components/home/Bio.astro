@@ -1,9 +1,11 @@
 ---
-// src/components/Bio.astro
+// src/components/home/Bio.astro
 interface Props {
   name: string;
   subtitle: string;
   description: string;
+  descriptionHtml?: string;
+  signature?: string;
   imageUrl: string;
   imageAlt?: string;
   width?: number;
@@ -15,6 +17,8 @@ const {
   name,
   subtitle,
   description,
+  descriptionHtml,
+  signature = "Anette L.",
   imageUrl,
   imageAlt = name,
   width,
@@ -40,8 +44,12 @@ const {
     <div class="an-bio__text-area">
       <h2 class="an-bio__name">{name}</h2>
       <span class="an-bio__subtitle">{subtitle}</span>
-      <p class="an-text--body">{description}</p>
-      <div class="an-text--signature">Anette L.</div>
+      {descriptionHtml ? (
+        <div class="an-bio__richtext an-text--body" set:html={descriptionHtml} />
+      ) : (
+        <p class="an-text--body">{description}</p>
+      )}
+      {signature && <div class="an-text--signature">{signature}</div>}
     </div>
   </div>
 </section>
@@ -111,6 +119,41 @@ const {
       line-height: 1.8;
       margin-bottom: 3.2rem;
       font-weight: $font-weight-light;
+    }
+
+    &__richtext {
+      :global(p) {
+        font-family: $font-main;
+        font-size: 1.76rem;
+        font-weight: $font-weight-light;
+        line-height: 1.8;
+        color: clr('text', 'light');
+        margin: 0 0 1.6rem 0;
+      }
+
+      :global(p:last-child) {
+        margin-bottom: 0;
+      }
+
+      :global(strong) {
+        font-weight: $font-weight-medium;
+        color: clr('text', 'main');
+      }
+
+      :global(em) {
+        font-style: italic;
+      }
+
+      :global(ul),
+      :global(ol) {
+        margin: 0 0 1.6rem 0;
+        padding-left: 2.4rem;
+        color: clr('text', 'light');
+      }
+
+      :global(li) {
+        margin-bottom: 0.8rem;
+      }
     }
 
     &__signature {

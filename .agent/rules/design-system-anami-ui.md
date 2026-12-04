@@ -29,13 +29,12 @@
 
 ## 3. Convenciones Visuales, BEM y Responsive
 
-- **Nomenclatura BEM con prefijo `.an-*`:** Todos los componentes Astro siguen `.an-<bloque>`, `.an-<bloque>__<elemento>`, `.an-<bloque>--<modificador>` (ej. `.an-navbar`, `.an-hero`, `.an-bio`, `.an-services`, `.an-service-card`, `.an-hotel`, `.an-cta-premium`, `.an-contact-premium`, `.an-blog-card`, `.an-post-premium`, `.an-footer`, `.an-whatsapp-float`).
-  - Nota: `AnamiCalendar.css` usa `.anami-calendar` y clases sin prefijo `.an-*`; al refactorizarlo, alinear progresivamente con el sistema en `src/styles/`.
-- **Contenedores y ritmo vertical:** Anchos máximos entre `1100px` (`Bio`, hero de post), `1200px` (`ServiceGrid`, `HotelSection`, `CtaCard`, `ContactSection`, `Blog`) y `1300px` (`Navbar`, `Hero`); `1400px` en `/agenda`. `global.css` aplica `scroll-behavior: smooth` y `div[id] { scroll-margin-top: 100px; }` para compensar el navbar sticky.
+- **Nomenclatura BEM con prefijo `.an-*`:** Todos los componentes Astro y la agenda React (`src/features/agenda/styles/agenda.scss`) siguen `.an-<bloque>`, `.an-<bloque>__<elemento>`, `.an-<bloque>--<modificador>` (ej. `.an-navbar`, `.an-hero`, `.an-bio`, `.an-services`, `.an-service-card`, `.an-hotel`, `.an-cta-premium`, `.an-contact-premium`, `.an-blog-card`, `.an-post-premium`, `.an-agenda`, `.an-footer`, `.an-whatsapp-float`).
+- **Contenedores y ritmo vertical:** Anchos máximos entre `1100px` (`Bio`, hero de post), `1200px` (`ServiceGrid`, `HotelSection`, `CtaCard`, `ContactSection`, `Blog`) y `1300px` (`Navbar`, `Hero`, `/agenda`). `global.css` aplica `scroll-behavior: smooth` y `div[id] { scroll-margin-top: 100px; }` para compensar el navbar sticky.
 - **Animaciones y micro-interacciones:**
   - `Navbar`: sticky con `backdrop-filter: blur(8px)`, subrayado animado (`underline-animation`), menú hamburguesa que rota a `"X"` y bloquea `document.body.style.overflow` al abrirse.
   - `ServiceGrid` / `BlogCard` / `ContactSection`: elevación en hover (`translateY(-5px)` a `-8px`) con `$shadow-hover` y `$transition-base`.
   - `CtaCard`: panel con `backdrop-filter: blur(12px)`, zoom suave en la imagen de fondo (`scale(1.08)` en `1.2s`) sin desplazar la card interna.
 - **Breakpoints responsive reales:**
   - `<= 900px`: `Hero` y `HotelSection` colapsan a 1 columna centrada (en `Hero` se oculta `.an-hero__badge`; en `HotelSection` la imagen pasa arriba con `order: -1`).
-  - `<= 768px`: `Navbar` pasa a drawer móvil full-screen; `Bio`, `ContactSection`, `CtaCard` y `Blog` ajustan padding y tipografía; `AnamiCalendar` oculta la grilla desktop (`.calendar-view-desktop`) y muestra tarjetas por día (`.calendar-view-mobile`).
+  - `<= 768px`: `Navbar` pasa a drawer móvil full-screen; `Bio`, `ContactSection`, `CtaCard` y `Blog` ajustan padding y tipografía; `AgendaCalendar` (`<= 767px`) oculta la grilla semanal desktop (`.an-agenda__desktop`) y muestra el selector horizontal de días + lista diaria táctil (`.an-agenda__mobile`).
