@@ -12,7 +12,7 @@
 - **Cliente único `@ikedadev/sdk` (`src/lib/ikeda.ts`):**
   - Instancia `createIkedaClient({ routing: { mode: 'monolith', baseUrl: IKEDA_API_URL }, auth: { type: 'apiKey', apiKey: IKEDA_API_KEY } })` exclusivamente en build-time.
   - **Catálogo (`getActiveServices()`):** Consulta `ikeda.catalog.searchItems` (`is_active = true`, `item_type = 'SERVICE'`) y mapea a `ServiceGrid.astro` (precio CLP, duración, `imageUrl?`).
-  - **Secciones (`getPublishedSections()`):** Una sola llamada `ikeda.content.listSections({ status: 'PUBLISHED' })` mapeada por `section_key` (`hero`, `bio`, `hotel`, `cta`, `contact`) con fallback por campo hacia `src/utils/data.ts`.
+  - **Secciones (`getPublishedSections()`):** Una sola llamada `ikeda.content.listSections({ status: 'PUBLISHED' })` mapeada por `section_key` (`hero`, `bio`, `services`, `hotel`, `cta`, `contact`) con fallback por campo hacia `src/utils/data.ts`.
   - **Blog fusionado (`getMergedBlogPosts()`):** Combina `ikeda.content.listArticles({ status: 'PUBLISHED' })` con `src/content/blog/` (si un `slug` existe en ambos, prevalece `content-api`; los locales siguen compilándose para evitar `404` en Google).
   - **Resiliencia en build:** Sin `IKEDA_API_KEY` en desarrollo local usa fallbacks y loguea aviso; si hay credenciales y la API falla en `import.meta.env.PROD`, lanza error explícito para evitar desplegar una landing vacía.
 - **Rutas actuales (SSG):**

@@ -1,13 +1,24 @@
 ---
-// src/components/ContactSection.astro
+// src/components/home/ContactSection.astro
 interface Props {
+  tag?: string;
+  title?: string;
+  subtitle?: string;
   phone: string;
   email: string;
   instagram: string;
   address: string;
 }
 
-const { phone, email, instagram, address } = Astro.props;
+const {
+  tag = "¿Hablamos?",
+  title = "Ponte en contacto",
+  subtitle = "Estamos aquí para acompañarte en tu camino al bienestar.",
+  phone,
+  email,
+  instagram,
+  address,
+} = Astro.props;
 
 // Formateo de links
 const phoneHref = phone.replace(/\s+/g, "");
@@ -17,9 +28,9 @@ const instaUser = instagram.replace("@", "");
 <section class="an-contact-premium">
   <div class="an-contact-premium__container">
     <header class="an-contact-premium__header">
-      <span class="an-contact-premium__tag">¿Hablamos?</span>
-      <h2 class="an-contact-premium__title">Ponte en contacto</h2>
-      <p class="an-contact-premium__subtitle">Estamos aquí para acompañarte en tu camino al bienestar.</p>
+      {tag && <span class="an-contact-premium__tag">{tag}</span>}
+      <h2 class="an-contact-premium__title">{title}</h2>
+      {subtitle && <p class="an-contact-premium__subtitle">{subtitle}</p>}
     </header>
 
     <div class="an-contact-premium__grid">

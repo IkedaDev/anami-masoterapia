@@ -18,6 +18,7 @@ const [services, sections] = await Promise.all([
     description="Masoterapia profesional y masajes descontracturantes en Temuco y Padre las Casas. Un espacio diseñado por Anette L. para reconectar con tu cuerpo y bienestar."
     image="/images/p2-s2-1.jpeg"
     imageAlt="Anette Lagos, masoterapeuta certificada en Anami Masoterapia, Temuco y Padre las Casas"
+    contactPhone={sections.contact.phone}
 >
     <section id="inicio">
         <Hero
@@ -48,30 +49,42 @@ const [services, sections] = await Promise.all([
     </section>
 
     <section id="servicios">
-        <ServiceGrid services={services} phone={sections.cta.phone} />
+        <ServiceGrid
+            services={services}
+            subtitle={sections.services.subtitle}
+            title={sections.services.title}
+            phone={sections.cta.phone}
+        />
     </section>
 
     <section id="hotel">
         <HotelSection 
             title={sections.hotel.title}
             description={sections.hotel.description}
+            descriptionHtml={sections.hotel.descriptionHtml}
             imageUrl={sections.hotel.imageUrl}
+            imageAlt={sections.hotel.imageAlt}
             features={sections.hotel.features}
         />
     </section>
 
     <section id="reserva">
         <CtaCard
+            tag={sections.cta.tag}
             title={sections.cta.title}
             text={sections.cta.text}
             buttonText={sections.cta.buttonText}
             imageUrl={sections.cta.imageUrl}
+            imageAlt={sections.cta.imageAlt}
             phone={sections.cta.phone}
         />
     </section>
 
     <section id="contacto">
         <ContactSection
+            tag={sections.contact.tag}
+            title={sections.contact.title}
+            subtitle={sections.contact.subtitle}
             phone={sections.contact.phone}
             email={sections.contact.email}
             instagram={sections.contact.instagram}

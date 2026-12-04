@@ -13,7 +13,7 @@
 - **SÍ vive aquí:**
   - Sitio público SEO-first (landing, secciones editoriales, metadatos Open Graph / Twitter / JSON-LD con ambas direcciones oficiales en `SeoHead.astro`, sitemap automático y `robots.txt`).
   - Diseño editorial basado en el sistema de diseño SCSS/BEM `.an-*` internalizado en `src/styles/`.
-  - Lectura en **build-time** desde `ikeda-monolith` vía `@ikedadev/sdk` (`src/lib/ikeda.ts`): catálogo de servicios, secciones dinámicas (`site_sections`: `hero`, `bio`, `hotel`, `cta`, `contact`) y blog fusionado con `src/content/blog/`.
+  - Lectura en **build-time** desde `ikeda-monolith` vía `@ikedadev/sdk` (`src/lib/ikeda.ts`): catálogo de servicios, secciones dinámicas (`site_sections`: `hero`, `bio`, `services`, `hotel`, `cta`, `contact`) y blog fusionado con `src/content/blog/`.
   - Vista pública de disponibilidad (`AgendaCalendar` en `/agenda`) consumiendo `GET ${PUBLIC_API_URL}/appointments/public-schedule?from=YYYY-MM-DD&to=YYYY-MM-DD` de `anami-backend` (solo lectura + derivación a WhatsApp).
 - **NO vive aquí:**
   - Lógica financiera (`anamiShare`/`hotelShare`), reglas de cobro/comisiones, autenticación de la masoterapeuta ni panel administrativo (pertenecen a `anami-backend` y al Portal SaaS de `ikedadev-platform`).
@@ -53,7 +53,7 @@ src/
 ├── core/api/client.ts           # Cliente GET público del navegador (PUBLIC_API_URL, soporta AbortSignal)
 ├── domain/models/               # FeatureHotel.ts
 ├── styles/                      # main.scss, global.css, abstracts/, base/, layout/, components/
-└── utils/data.ts                # Fallbacks de las 5 secciones (hero, bio, hotel, cta, contact)
+└── utils/data.ts                # Fallbacks de las 6 secciones (hero, bio, services, hotel, cta, contact)
 ```
 
 ## 4. Integraciones y Variables de Entorno

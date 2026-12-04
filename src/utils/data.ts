@@ -21,22 +21,34 @@ export interface BioSectionData {
   imageAlt: string;
 }
 
+export interface ServicesSectionData {
+  subtitle: string;
+  title: string;
+}
+
 export interface HotelSectionData {
   title: string;
   description: string;
+  descriptionHtml?: string;
   imageUrl: string;
+  imageAlt: string;
   features: FeatureHotel[];
 }
 
 export interface CtaSectionData {
+  tag: string;
   title: string;
   text: string;
   buttonText: string;
   imageUrl: string;
+  imageAlt: string;
   phone: string;
 }
 
 export interface ContactSectionData {
+  tag: string;
+  title: string;
+  subtitle: string;
   phone: string;
   email: string;
   instagram: string;
@@ -46,9 +58,26 @@ export interface ContactSectionData {
 export interface LandingSectionsData {
   hero: HeroSectionData;
   bio: BioSectionData;
+  services: ServicesSectionData;
   hotel: HotelSectionData;
   cta: CtaSectionData;
   contact: ContactSectionData;
+}
+
+export function toWhatsappPhone(
+  phone: string,
+  fallback = "56963564897"
+): string {
+  const digits = phone.replace(/\D+/g, "");
+  return digits.length > 0 ? digits : fallback;
+}
+
+export function toTelPhone(
+  phone: string,
+  fallback = "+56963564897"
+): string {
+  const digits = phone.replace(/\D+/g, "");
+  return digits.length > 0 ? `+${digits}` : fallback;
 }
 
 export const hotelFeatures: FeatureHotel[] = [
@@ -58,6 +87,9 @@ export const hotelFeatures: FeatureHotel[] = [
 ];
 
 export const contactInfo: ContactSectionData = {
+  tag: "¿Hablamos?",
+  title: "Ponte en contacto",
+  subtitle: "Estamos aquí para acompañarte en tu camino al bienestar.",
   phone: "+56 9 6356 4897",
   email: "annetesepulvedal@gmail.com",
   instagram: "@anami_masoterapia_",
@@ -86,20 +118,27 @@ export const defaultLandingSections: LandingSectionsData = {
     imageAlt:
       "Anette L., masoterapeuta certificada de Anami Masoterapia en Temuco y Padre las Casas",
   },
+  services: {
+    subtitle: "Servicios Destacados",
+    title: "Encuentra el masaje perfecto para ti",
+  },
   hotel: {
     title: "Experiencia Tierra del Sur",
     description:
       "Complementa tu estadía con un masaje express. Sesiones diseñadas para revitalizar tu energía después de un día de turismo o spa. El complemento perfecto para tu descanso.",
     imageUrl:
       "https://raw.githubusercontent.com/IkedaDev/anami-masoterapia-old/refs/heads/main/src/assets/images/p3-s1-1.jpg",
+    imageAlt: "Experiencia Tierra del Sur",
     features: hotelFeatures,
   },
   cta: {
+    tag: "Experiencia Wellness",
     title: "Reserva tu momento",
     text: "Regálate un respiro y desconecta del estrés diario. Un espacio diseñado para tu bienestar total.",
     buttonText: "Agendar ahora",
     imageUrl: "https://i.imgur.com/d3kIHg2.jpeg",
-    phone: "56963564897",
+    imageAlt: "Relajación Anami",
+    phone: toWhatsappPhone(contactInfo.phone),
   },
   contact: contactInfo,
 };

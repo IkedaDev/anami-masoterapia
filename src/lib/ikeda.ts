@@ -9,6 +9,7 @@ import {
 } from "@ikedadev/sdk";
 import {
   defaultLandingSections,
+  toWhatsappPhone,
   type LandingSectionsData,
 } from "../utils/data";
 import type { FeatureHotel } from "../domain/models/FeatureHotel";
@@ -27,6 +28,8 @@ export interface MergedBlogPost {
   title: string;
   description: string;
   pubDate: Date;
+  updatedAt?: Date;
+  readingTimeMinutes?: number;
   author: string;
   image: string;
   category?: string;
@@ -163,8 +166,18 @@ function asRichText(
   return { text: fallbackText };
 }
 
+const DEFAULT_HOTEL_ICON: FeatureHotel["icon"] = "renovacion";
+
 function isValidHotelIcon(icon: unknown): icon is FeatureHotel["icon"] {
   return icon === "renovacion" || icon === "alivio" || icon === "vitalidad";
+}
+
+function normalizeHotelIcon(icon: unknown): FeatureHotel["icon"] {
+  if (typeof icon === "string") {
+    const normalized = icon.trim().toLowerCase();
+    if (isValidHotelIcon(normalized)) return normalized;
+  }
+  return DEFAULT_HOTEL_ICON;
 }
 
 function parseHotelFeatures(
@@ -172,16 +185,19 @@ function parseHotelFeatures(
   fallback: FeatureHotel[]
 ): FeatureHotel[] {
   if (!Array.isArray(value) || value.length === 0) return fallback;
-  const parsed = value
-    .filter(
-      (item): item is { icon: FeatureHotel["icon"]; label: string } =>
-        typeof item === "object" &&
-        item !== null &&
-        isValidHotelIcon((item as Record<string, unknown>).icon) &&
-        typeof (item as Record<string, unknown>).label === "string" &&
-        ((item as Record<string, unknown>).label as string).trim().length > 0
-    )
-    .map((item) => ({ icon: item.icon, label: item.label.trim() }));
+  const parsed: FeatureHotel[] = [];
+
+  for (const item of value) {
+    if (typeof item !== "object" || item === null) continue;
+    const record = item as Record<string, unknown>;
+    const rawLabel = pickField(record, "label");
+    if (typeof rawLabel !== "string" || rawLabel.trim().length === 0) continue;
+
+    parsed.push({
+      icon: normalizeHotelIcon(pickField(record, "icon")),
+      label: rawLabel.trim(),
+    });
+  }
 
   return parsed.length > 0 ? parsed : fallback;
 }
@@ -262,17 +278,44 @@ export async function getPublishedSections(): Promise<LandingSectionsData> {
 
     const hero = byKey.get("hero") ?? {};
     const bio = byKey.get("bio") ?? {};
+    const servicesSection = byKey.get("services") ?? {};
     const hotel = byKey.get("hotel") ?? {};
     const cta = byKey.get("cta") ?? {};
     const contact = byKey.get("contact") ?? {};
 
     const heroImageField = pickField(hero, "image_url", "image-url", "imageUrl");
     const bioImageField = pickField(bio, "image_url", "image-url", "imageUrl");
+    const hotelImageField = pickField(
+      hotel,
+      "image_url",
+      "image-url",
+      "imageUrl"
+    );
+    const ctaImageField = pickField(cta, "image_url", "image-url", "imageUrl");
 
     const bioDescription = asRichText(
       pickField(bio, "description"),
       defaultLandingSections.bio.description
     );
+    const hotelTitle = asNonEmptyString(
+      pickField(hotel, "title"),
+      defaultLandingSections.hotel.title
+    );
+    const hotelDescription = asRichText(
+      pickField(hotel, "description"),
+      defaultLandingSections.hotel.description
+    );
+
+    const contactPhone = asNonEmptyString(
+      pickField(contact, "phone"),
+      defaultLandingSections.contact.phone
+    );
+    const unifiedWhatsappPhone = toWhatsappPhone(contactPhone);
+    const ctaRawPhone = pickField(cta, "phone");
+    const ctaPhone =
+      typeof ctaRawPhone === "string" && ctaRawPhone.trim().length > 0
+        ? toWhatsappPhone(ctaRawPhone, unifiedWhatsappPhone)
+        : unifiedWhatsappPhone;
 
     return {
       hero: {
@@ -332,52 +375,88 @@ export async function getPublishedSections(): Promise<LandingSectionsData> {
           defaultLandingSections.bio.imageAlt
         ),
       },
-      hotel: {
+      services: {
+        subtitle: asNonEmptyString(
+          pickField(servicesSection, "subtitle"),
+          defaultLandingSections.services.subtitle
+        ),
         title: asNonEmptyString(
-          hotel.title,
-          defaultLandingSections.hotel.title
+          pickField(servicesSection, "title"),
+          defaultLandingSections.services.title
         ),
-        description: asNonEmptyString(
-          hotel.description,
-          defaultLandingSections.hotel.description
-        ),
-        imageUrl: asNonEmptyString(
-          hotel.imageUrl,
+      },
+      hotel: {
+        title: hotelTitle,
+        description: hotelDescription.text,
+        ...(hotelDescription.html
+          ? { descriptionHtml: hotelDescription.html }
+          : {}),
+        imageUrl: asImageUrl(
+          hotelImageField,
           defaultLandingSections.hotel.imageUrl
         ),
+        imageAlt: asImageAlt(
+          pickField(hotel, "image_alt", "image-alt", "imageAlt"),
+          hotelImageField,
+          hotelTitle
+        ),
         features: parseHotelFeatures(
-          hotel.features,
+          pickField(hotel, "features"),
           defaultLandingSections.hotel.features
         ),
       },
       cta: {
-        title: asNonEmptyString(cta.title, defaultLandingSections.cta.title),
-        text: asNonEmptyString(cta.text, defaultLandingSections.cta.text),
+        tag: asNonEmptyString(
+          pickField(cta, "tag"),
+          defaultLandingSections.cta.tag
+        ),
+        title: asNonEmptyString(
+          pickField(cta, "title"),
+          defaultLandingSections.cta.title
+        ),
+        text: asNonEmptyString(
+          pickField(cta, "text"),
+          defaultLandingSections.cta.text
+        ),
         buttonText: asNonEmptyString(
-          cta.buttonText,
+          pickField(cta, "button_text", "button-text", "buttonText"),
           defaultLandingSections.cta.buttonText
         ),
-        imageUrl: asNonEmptyString(
-          cta.imageUrl,
+        imageUrl: asImageUrl(
+          ctaImageField,
           defaultLandingSections.cta.imageUrl
         ),
-        phone: asNonEmptyString(cta.phone, defaultLandingSections.cta.phone),
+        imageAlt: asImageAlt(
+          pickField(cta, "image_alt", "image-alt", "imageAlt"),
+          ctaImageField,
+          defaultLandingSections.cta.imageAlt
+        ),
+        phone: ctaPhone,
       },
       contact: {
-        phone: asNonEmptyString(
-          contact.phone,
-          defaultLandingSections.contact.phone
+        tag: asNonEmptyString(
+          pickField(contact, "tag"),
+          defaultLandingSections.contact.tag
         ),
+        title: asNonEmptyString(
+          pickField(contact, "title"),
+          defaultLandingSections.contact.title
+        ),
+        subtitle: asNonEmptyString(
+          pickField(contact, "subtitle"),
+          defaultLandingSections.contact.subtitle
+        ),
+        phone: contactPhone,
         email: asNonEmptyString(
-          contact.email,
+          pickField(contact, "email"),
           defaultLandingSections.contact.email
         ),
         instagram: asNonEmptyString(
-          contact.instagram,
+          pickField(contact, "instagram"),
           defaultLandingSections.contact.instagram
         ),
         address: asNonEmptyString(
-          contact.address,
+          pickField(contact, "address"),
           defaultLandingSections.contact.address
         ),
       },
@@ -410,23 +489,33 @@ async function fetchRemoteArticles(client: IkedaClient): Promise<Article[]> {
 function mapRemoteArticle(article: Article): MergedBlogPost {
   const dateSource = article.published_at ?? article.created_at;
   const fallbackImage = "/images/p2-s2-1.jpeg";
+  const excerpt = article.excerpt?.trim() || undefined;
+  const metaDescription = article.seo?.meta_description?.trim() || undefined;
+  const updatedAt = article.updated_at ? new Date(article.updated_at) : undefined;
+  const readingTimeMinutes =
+    typeof article.reading_time_minutes === "number" &&
+    article.reading_time_minutes > 0
+      ? Math.round(article.reading_time_minutes)
+      : undefined;
 
   return {
     source: "ikeda",
     slug: article.slug,
     title: article.title,
-    description:
-      article.seo?.meta_description ?? article.excerpt ?? article.title,
+    description: excerpt ?? metaDescription ?? article.title,
     pubDate: new Date(dateSource),
-    author: article.author_name_snapshot ?? "Anette Lagos",
+    ...(updatedAt && !Number.isNaN(updatedAt.valueOf()) ? { updatedAt } : {}),
+    ...(readingTimeMinutes ? { readingTimeMinutes } : {}),
+    author: article.author_name_snapshot?.trim() || "Anette Lagos",
     image: article.cover_image_url ?? article.seo?.og_image_url ?? fallbackImage,
     category: article.category?.name,
     contentHtml: article.content_html,
     seo: {
-      metaTitle: article.seo?.meta_title,
-      metaDescription: article.seo?.meta_description,
-      ogImageUrl: article.seo?.og_image_url ?? article.cover_image_url ?? undefined,
-      canonicalUrl: article.seo?.canonical_url,
+      metaTitle: article.seo?.meta_title?.trim() || undefined,
+      metaDescription,
+      ogImageUrl:
+        article.seo?.og_image_url ?? article.cover_image_url ?? undefined,
+      canonicalUrl: article.seo?.canonical_url?.trim() || undefined,
       noindex: article.seo?.noindex,
     },
   };

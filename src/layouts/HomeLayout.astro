@@ -1,6 +1,6 @@
 ---
 // src/layouts/Layout.astro
-import SeoHead from '../components/SeoHead.astro';
+import SeoHead, { type ArticleSeoMeta } from '../components/SeoHead.astro';
 import GoogleAnalitycs from '../components/GoogleAnalitycs.astro';
 import Navbar from '../components/home/Navbar.astro';
 import Footer from '../components/home/Footer.astro';
@@ -9,8 +9,36 @@ import WhatsappButton from '../components/home/WhatsappButton.astro';
 // Sistema de diseño internalizado
 import '../styles/main.scss';
 import '../styles/global.css';
+import {
+    defaultLandingSections,
+    toTelPhone,
+    toWhatsappPhone,
+} from '../utils/data';
 
-const { title, description, image, imageAlt, canonicalURL, noindex } = Astro.props;
+interface Props {
+    title: string;
+    description: string;
+    image?: string;
+    imageAlt?: string;
+    canonicalURL?: string;
+    noindex?: boolean;
+    contactPhone?: string;
+    article?: ArticleSeoMeta;
+}
+
+const {
+    title,
+    description,
+    image,
+    imageAlt,
+    canonicalURL,
+    noindex,
+    contactPhone = defaultLandingSections.contact.phone,
+    article,
+} = Astro.props;
+
+const whatsappPhone = toWhatsappPhone(contactPhone);
+const telephone = toTelPhone(contactPhone);
 
 const navLinks = [
     { text: "Inicio", href: "/#inicio" },
@@ -26,7 +54,16 @@ const navLinks = [
 <html lang="es">
 	<head>
         <GoogleAnalitycs />
-        <SeoHead title={title} description={description} image={image} imageAlt={imageAlt} canonicalURL={canonicalURL} noindex={noindex} />
+        <SeoHead
+            title={title}
+            description={description}
+            image={image}
+            imageAlt={imageAlt}
+            canonicalURL={canonicalURL}
+            noindex={noindex}
+            telephone={telephone}
+            article={article}
+        />
 	</head>
 	<body>
         <Navbar logo="Anami Masoterapia" links={navLinks} />
@@ -36,7 +73,7 @@ const navLinks = [
         </main>
      
         <Footer text="© 2025 Anami Masoterapia. Temuco, Chile." />
-        <WhatsappButton phone="56963564897" />
+        <WhatsappButton phone={whatsappPhone} />
 
         </body>
 </html>

@@ -1,32 +1,36 @@
 ---
-// src/components/CtaCard.astro
+// src/components/home/CtaCard.astro
 interface Props {
+  tag?: string;
   title?: string;
   text?: string;
   buttonText?: string;
   imageUrl?: string;
+  imageAlt?: string;
   phone?: string;
 }
 
-const { 
-  title = "Reserva tu momento", 
+const {
+  tag = "Experiencia Wellness",
+  title = "Reserva tu momento",
   text = "Regálate un respiro y desconecta del estrés diario. Un espacio diseñado para tu bienestar total.",
   buttonText = "Agendar ahora",
   imageUrl = "https://i.imgur.com/G48cSaP.jpeg",
-  phone = "56963564897"
+  imageAlt = "Relajación Anami",
+  phone = "56963564897",
 } = Astro.props;
 ---
 
 <section class="an-cta-premium">
   <div class="an-cta-premium__wrapper" data-cta-title={title} data-phone={phone}>
     <div class="an-cta-premium__bg">
-      <img src={imageUrl} alt="Relajación Anami" loading="lazy" />
+      <img src={imageUrl} alt={imageAlt} loading="lazy" />
       <div class="an-cta-premium__overlay"></div>
     </div>
 
     <div class="an-cta-premium__panel">
       <div class="an-cta-premium__content">
-        <span class="an-cta-premium__tag">Experiencia Wellness</span>
+        {tag && <span class="an-cta-premium__tag">{tag}</span>}
         <h2 class="an-cta-premium__title">{title}</h2>
         <p class="an-cta-premium__text">{text}</p>
         

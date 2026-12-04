@@ -11,15 +11,22 @@ interface Service {
 interface Props {
   services: Service[];
   phone?: string;
+  subtitle?: string;
+  title?: string;
 }
 
-const { services, phone = "56963564897" } = Astro.props;
+const {
+  services,
+  phone = "56963564897",
+  subtitle = "Servicios Destacados",
+  title = "Encuentra el masaje perfecto para ti",
+} = Astro.props;
 ---
 
 <section class="an-services">
   <h2 class="an-services__title">
-    <span class="an-services__subtitle">Servicios Destacados</span>
-    Encuentra el masaje perfecto para ti
+    {subtitle && <span class="an-services__subtitle">{subtitle}</span>}
+    {title}
   </h2>
 
   <div class="an-services__grid">

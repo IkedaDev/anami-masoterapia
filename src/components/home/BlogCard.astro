@@ -13,7 +13,7 @@ const { title, excerpt, imageUrl, linkHref, date } = Astro.props;
 
 <article class="an-blog-card">
   <a href={linkHref} class="an-blog-card__image-link">
-    <img src={imageUrl} alt={title} class="an-blog-card__image" />
+    <img src={imageUrl} alt={title} loading="lazy" decoding="async" class="an-blog-card__image" />
     <span class="an-blog-card__date">{date}</span>
   </a>
   <div class="an-blog-card__content">

@@ -20,6 +20,14 @@ const LocalContent = renderedLocal?.Content;
 const seoTitle = post.seo.metaTitle || post.title;
 const seoDescription = post.seo.metaDescription || post.description;
 const seoImage = post.seo.ogImageUrl || post.image;
+const articleSeo = {
+	headline: post.title,
+	datePublished: post.pubDate.toISOString(),
+	...(post.updatedAt ? { dateModified: post.updatedAt.toISOString() } : {}),
+	authorName: post.author,
+	image: post.image,
+	...(post.category ? { category: post.category } : {}),
+};
 ---
 
 <Layout
@@ -29,6 +37,7 @@ const seoImage = post.seo.ogImageUrl || post.image;
     imageAlt={post.title}
     canonicalURL={post.seo.canonicalUrl}
     noindex={post.seo.noindex}
+    article={articleSeo}
 >
     <article class="an-post-premium">
         <header class="an-post-premium__header">
@@ -36,13 +45,21 @@ const seoImage = post.seo.ogImageUrl || post.image;
                 <div class="an-post-premium__meta">
                     <span class="an-post-premium__tag">{post.category || 'Anami Wellness'}</span>
                     <span class="an-post-premium__divider"></span>
-                    <time class="an-post-premium__date">
+                    <time class="an-post-premium__date" datetime={post.pubDate.toISOString()}>
                         {post.pubDate.toLocaleDateString('es-CL', {
                             year: 'numeric',
                             month: 'long',
                             day: 'numeric',
                         })}
                     </time>
+                    {post.readingTimeMinutes && (
+                        <>
+                            <span class="an-post-premium__divider"></span>
+                            <span class="an-post-premium__reading-time">
+                                {post.readingTimeMinutes} min de lectura
+                            </span>
+                        </>
+                    )}
                 </div>
                 
                 <h1 class="an-post-premium__title">{post.title}</h1>
@@ -51,7 +68,13 @@ const seoImage = post.seo.ogImageUrl || post.image;
 
             {post.image && (
                 <div class="an-post-premium__hero">
-                    <img src={post.image} alt={post.title} class="an-post-premium__hero-img" />
+                    <img
+                        src={post.image}
+                        alt={post.title}
+                        decoding="async"
+                        fetchpriority="high"
+                        class="an-post-premium__hero-img"
+                    />
                 </div>
             )}
         </header>
@@ -140,7 +163,8 @@ const seoImage = post.seo.ogImageUrl || post.image;
             background-color: clr('brand', 'secondary');
         }
 
-        &__date {
+        &__date,
+        &__reading-time {
             font-size: 1.3rem;
             color: clr('text', 'light');
             font-weight: $font-weight-light;
@@ -225,6 +249,18 @@ const seoImage = post.seo.ogImageUrl || post.image;
                 }
             }
 
+            :global(h3) {
+                font-size: 2.4rem;
+                color: clr('text', 'main');
+                margin: 3.6rem 0 1.6rem;
+                font-weight: $font-weight-medium;
+                line-height: 1.3;
+
+                @media (max-width: 768px) {
+                    font-size: 2rem;
+                }
+            }
+
             :global(p) {
                 font-size: 1.76rem;
                 line-height: 1.8;
@@ -237,27 +273,121 @@ const seoImage = post.seo.ogImageUrl || post.image;
                 }
             }
 
+            :global(strong) {
+                font-weight: $font-weight-medium;
+                color: clr('text', 'main');
+            }
+
+            :global(em) {
+                font-style: italic;
+            }
+
+            :global(ul),
+            :global(ol) {
+                margin: 0 0 2.4rem;
+                padding-left: 2.8rem;
+                font-size: 1.76rem;
+                line-height: 1.8;
+                color: clr('text', 'main');
+                font-weight: $font-weight-light;
+
+                @media (max-width: 768px) {
+                    font-size: 1.6rem;
+                }
+            }
+
+            :global(ul) {
+                list-style-type: disc;
+            }
+
+            :global(ol) {
+                list-style-type: decimal;
+            }
+
+            :global(li) {
+                margin-bottom: 1rem;
+            }
+
+            :global(li > p) {
+                margin-bottom: 0.8rem;
+            }
+
+            :global(li > p:last-child) {
+                margin-bottom: 0;
+            }
+
             :global(blockquote) {
                 border-left: 4px solid clr('brand', 'primary');
-                padding: 1.2rem 0 1.2rem 2.4rem;
+                padding: 1.6rem 2rem 1.6rem 2.4rem;
                 margin: 4rem 0;
                 background-color: rgba(clr('brand', 'secondary'), 0.05);
-                border-radius: 0 8px 8px 0;
+                border-radius: 0 $radius-sm $radius-sm 0;
+            }
 
-                p { 
-                    font-size: 2rem; 
-                    font-style: italic;
-                    margin-bottom: 0;
+            :global(blockquote p) {
+                font-family: $font-accent;
+                font-size: 2rem;
+                font-style: italic;
+                color: clr('text', 'main');
+                margin-bottom: 0;
 
-                    @media (max-width: 768px) {
-                        font-size: 1.8rem;
-                    }
+                @media (max-width: 768px) {
+                    font-size: 1.8rem;
+                }
+            }
+
+            :global(a) {
+                color: clr('brand', 'primary');
+                text-decoration: underline;
+                text-underline-offset: 0.3rem;
+                font-weight: $font-weight-regular;
+                transition: $transition-base;
+
+                &:hover {
+                    opacity: 0.8;
                 }
             }
 
             :global(img) {
-                border-radius: 12px;
+                display: block;
+                max-width: 100%;
+                height: auto;
+                border-radius: $radius-md;
+                margin: 3.2rem auto;
+                box-shadow: $shadow-soft;
+            }
+
+            :global(hr) {
+                border: none;
+                border-top: 1px solid clr('brand', 'secondary');
+                margin: 4rem 0;
+            }
+
+            :global(code) {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 0.9em;
+                background-color: clr('bg', 'surface');
+                border: 1px solid clr('brand', 'secondary');
+                border-radius: $radius-sm;
+                padding: 0.2rem 0.6rem;
+                color: clr('text', 'main');
+            }
+
+            :global(pre) {
+                background-color: clr('bg', 'surface');
+                border: 1px solid clr('brand', 'secondary');
+                border-radius: $radius-md;
+                padding: 2rem 2.4rem;
                 margin: 3.2rem 0;
+                overflow-x: auto;
+                line-height: 1.6;
+            }
+
+            :global(pre code) {
+                background: none;
+                border: none;
+                padding: 0;
+                font-size: 1.44rem;
             }
         }
 
