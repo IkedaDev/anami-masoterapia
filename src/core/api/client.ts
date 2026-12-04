@@ -1,9 +1,11 @@
 // src/core/api/client.ts
+// Cliente HTTP público del navegador para anami-backend (solo lectura de disponibilidad).
 
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.PUBLIC_API_URL || "http://localhost:3000/v1",
+  BASE_URL: (
+    import.meta.env.PUBLIC_API_URL || "http://localhost:3000/v1"
+  ).replace(/\/$/, ""),
   HEADERS: {
-    "Content-Type": "application/json",
     Accept: "application/json",
   },
 };
@@ -29,20 +31,6 @@ export const apiClient = {
     if (!response.ok) {
       const errorBody = await response.text();
       throw new Error(`API Error (${response.status}): ${errorBody}`);
-    }
-
-    return await response.json();
-  },
-
-  post: async <T>(endpoint: string, body: any): Promise<T> => {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${endpoint}`, {
-      method: "POST",
-      headers: API_CONFIG.HEADERS,
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error (${response.status})`);
     }
 
     return await response.json();

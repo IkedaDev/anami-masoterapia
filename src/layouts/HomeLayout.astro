@@ -10,7 +10,7 @@ import WhatsappButton from '../components/home/WhatsappButton.astro';
 import '../styles/main.scss';
 import '../styles/global.css';
 
-const { title, description, image, imageAlt } = Astro.props;
+const { title, description, image, imageAlt, canonicalURL, noindex } = Astro.props;
 
 const navLinks = [
     { text: "Inicio", href: "/#inicio" },
@@ -26,7 +26,7 @@ const navLinks = [
 <html lang="es">
 	<head>
         <GoogleAnalitycs />
-        <SeoHead title={title} description={description} image={image} imageAlt={imageAlt} />
+        <SeoHead title={title} description={description} image={image} imageAlt={imageAlt} canonicalURL={canonicalURL} noindex={noindex} />
 	</head>
 	<body>
         <Navbar logo="Anami Masoterapia" links={navLinks} />

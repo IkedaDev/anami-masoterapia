@@ -1,12 +1,10 @@
 ---
 // src/pages/blog/index.astro
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/HomeLayout.astro';
 import BlogCard from '../../components/home/BlogCard.astro';
+import { getMergedBlogPosts } from '../../lib/ikeda';
 
-const posts = await getCollection('blog', ({ data }) => !data.draft);
-// Ordenamos por fecha descendente
-const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const sortedPosts = await getMergedBlogPosts();
 ---
 
 <Layout 
@@ -22,11 +20,11 @@ const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDa
     <div class="an-blog-page__grid">
       {sortedPosts.map((post) => (
         <BlogCard
-          title={post.data.title}
-          excerpt={post.data.description}
-        imageUrl={post.data.image}
+          title={post.title}
+          excerpt={post.description}
+          imageUrl={post.image}
           linkHref={`/blog/${post.slug}`}
-          date={post.data.pubDate.toLocaleDateString('es-CL', {
+          date={post.pubDate.toLocaleDateString('es-CL', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',

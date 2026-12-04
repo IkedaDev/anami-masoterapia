@@ -144,6 +144,14 @@ const AnamiCalendar = () => {
           <button onClick={nextWeek} className="nav-btn">
             Siguiente →
           </button>
+          <a
+            href="https://wa.me/56963564897?text=%C2%A1Hola%20Anami!%20Vi%20la%20disponibilidad%20en%20la%20agenda%20y%20me%20gustar%C3%ADa%20reservar%20una%20hora."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-btn"
+          >
+            Reservar por WhatsApp
+          </a>
         </div>
       </div>
 

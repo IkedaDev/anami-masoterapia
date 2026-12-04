@@ -1,29 +1,43 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
 import Layout from '../../layouts/HomeLayout.astro';
+import { getMergedBlogPosts, type MergedBlogPost } from '../../lib/ikeda';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	const posts = await getMergedBlogPosts();
 	return posts.map((post) => ({
 		params: { slug: post.slug },
 		props: post,
 	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = MergedBlogPost;
 
 const post = Astro.props;
-const { Content } = await post.render();
+const renderedLocal = post.source === 'local' && post.localEntry
+	? await post.localEntry.render()
+	: null;
+const LocalContent = renderedLocal?.Content;
+
+const seoTitle = post.seo.metaTitle || post.title;
+const seoDescription = post.seo.metaDescription || post.description;
+const seoImage = post.seo.ogImageUrl || post.image;
 ---
 
-<Layout title={post.data.title} description={post.data.description} image={post.data.image} imageAlt={post.data.title}>
+<Layout
+    title={seoTitle}
+    description={seoDescription}
+    image={seoImage}
+    imageAlt={post.title}
+    canonicalURL={post.seo.canonicalUrl}
+    noindex={post.seo.noindex}
+>
     <article class="an-post-premium">
         <header class="an-post-premium__header">
             <div class="an-post-premium__container">
                 <div class="an-post-premium__meta">
-                    <span class="an-post-premium__tag">Anami Wellness</span>
+                    <span class="an-post-premium__tag">{post.category || 'Anami Wellness'}</span>
                     <span class="an-post-premium__divider"></span>
                     <time class="an-post-premium__date">
-                        {post.data.pubDate.toLocaleDateString('es-CL', {
+                        {post.pubDate.toLocaleDateString('es-CL', {
                             year: 'numeric',
                             month: 'long',
                             day: 'numeric',
@@ -31,20 +45,24 @@ const { Content } = await post.render();
                     </time>
                 </div>
                 
-                <h1 class="an-post-premium__title">{post.data.title}</h1>
-                <p class="an-post-premium__lead">{post.data.description}</p>
+                <h1 class="an-post-premium__title">{post.title}</h1>
+                <p class="an-post-premium__lead">{post.description}</p>
             </div>
 
-            {post.data.image && (
+            {post.image && (
                 <div class="an-post-premium__hero">
-                    <img src={post.data.image} alt={post.data.title} class="an-post-premium__hero-img" />
+                    <img src={post.image} alt={post.title} class="an-post-premium__hero-img" />
                 </div>
             )}
         </header>
 
         <div class="an-post-premium__body">
             <div class="an-post-premium__content">
-                <Content />
+                {post.source === 'ikeda' && post.contentHtml ? (
+                    <Fragment set:html={post.contentHtml} />
+                ) : (
+                    LocalContent && <LocalContent />
+                )}
             </div>
 
             <footer class="an-post-premium__footer">
