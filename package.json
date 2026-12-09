@@ -2,8 +2,9 @@
   "name": "anami-masoterapia",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "yarn@1.22.22",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --force",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

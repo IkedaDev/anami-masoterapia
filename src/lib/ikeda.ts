@@ -33,6 +33,8 @@ export interface MergedBlogPost {
   author: string;
   image: string;
   category?: string;
+  tags: string[];
+  featured?: boolean;
   contentHtml?: string;
   localEntry?: CollectionEntry<"blog">;
   seo: {
@@ -217,7 +219,7 @@ function formatClpPrice(amount: number, currency = "CLP"): string {
 }
 
 const EXCLUDED_CATEGORY_IDS = new Set<string>([
-  "7b3b706e-e9b3-4f7a-949b-9ac37690f7c3", // Hotel
+  "6547f994-bf95-41cc-98ff-67d7d48f947e", // Hotel
 ]);
 
 /**
@@ -494,9 +496,19 @@ function mapRemoteArticle(article: Article): MergedBlogPost {
   const updatedAt = article.updated_at ? new Date(article.updated_at) : undefined;
   const readingTimeMinutes =
     typeof article.reading_time_minutes === "number" &&
-    article.reading_time_minutes > 0
+      article.reading_time_minutes > 0
       ? Math.round(article.reading_time_minutes)
       : undefined;
+
+  const tags = Array.isArray(article.tags)
+    ? article.tags
+      .map((tag) => tag?.name?.trim())
+      .filter((name): name is string => Boolean(name))
+    : [];
+  const featured =
+    typeof article.metadata?.featured === "boolean"
+      ? article.metadata.featured
+      : false;
 
   return {
     source: "ikeda",
@@ -509,6 +521,8 @@ function mapRemoteArticle(article: Article): MergedBlogPost {
     author: article.author_name_snapshot?.trim() || "Anette Lagos",
     image: article.cover_image_url ?? article.seo?.og_image_url ?? fallbackImage,
     category: article.category?.name,
+    tags,
+    featured,
     contentHtml: article.content_html,
     seo: {
       metaTitle: article.seo?.meta_title?.trim() || undefined,
@@ -531,6 +545,8 @@ function mapLocalArticle(entry: CollectionEntry<"blog">): MergedBlogPost {
     author: entry.data.author,
     image: entry.data.image,
     category: entry.data.category,
+    tags: entry.data.tags ?? [],
+    featured: entry.data.featured,
     localEntry: entry,
     seo: {
       metaTitle: entry.data.title,
