@@ -2,11 +2,14 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import {
   createIkedaClient,
   criteria,
+  IkedaApiError,
   type Article,
   type IkedaClient,
   type ServiceCatalogItem,
   type SiteSection,
+  type SiteStatusResult,
 } from "@ikedadev/sdk";
+import { getAstroSiteStatus } from "@ikedadev/sdk/astro";
 import {
   defaultLandingSections,
   toWhatsappPhone,
@@ -204,14 +207,53 @@ function parseHotelFeatures(
   return parsed.length > 0 ? parsed : fallback;
 }
 
+function isSuspendedOrModuleDisabledError(error: unknown): boolean {
+  if (error instanceof IkedaApiError) {
+    if (error.status === 401) return true;
+    if (error.status === 403 && error.code === "MODULE_DISABLED") return true;
+  }
+  return false;
+}
+
 function handleBuildApiError(context: string, error: unknown): void {
   const message = error instanceof Error ? error.message : String(error);
+  if (isSuspendedOrModuleDisabledError(error)) {
+    const detail =
+      error instanceof IkedaApiError
+        ? `${error.status} ${error.code}`
+        : "401/MODULE_DISABLED";
+    console.warn(`[ikeda] Omitiendo error no bloqueante en ${context} (${detail}): ${message}`);
+    return;
+  }
   console.error(`[ikeda] Error en ${context}: ${message}`);
   if (import.meta.env.PROD) {
     throw new Error(
       `[ikeda] Fallo crítico en build de producción durante ${context}: ${message}`
     );
   }
+}
+
+/**
+ * Verifica el estado del sitio (ACTIVE / SUSPENDED / ERROR) en build-time
+ * usando `getAstroSiteStatus` (memoizado por proceso/tenant dentro del SDK).
+ *
+ * Solo `status === 'SUSPENDED'` marca `suspended: true`. Ante `'ERROR'`
+ * (fallo transitorio) o sin credenciales locales, el sitio no se marca como suspendido.
+ */
+export async function getSiteStatus(): Promise<SiteStatusResult> {
+  const client = getIkedaClient();
+  if (!client) {
+    return {
+      suspended: false,
+      status: "ACTIVE",
+    };
+  }
+
+  const result = await getAstroSiteStatus(client);
+  return {
+    ...result,
+    suspended: result.status === "SUSPENDED" && result.suspended === true,
+  };
 }
 
 function formatClpPrice(amount: number, currency = "CLP"): string {
@@ -227,6 +269,9 @@ const EXCLUDED_CATEGORY_IDS = new Set<string>([
  * excluyendo categorías internas/no públicas (ej. Hotel).
  */
 export async function getActiveServices(): Promise<ServiceCardItem[]> {
+  const siteStatus = await getSiteStatus();
+  if (siteStatus.suspended) return [];
+
   const client = getIkedaClient();
   if (!client) return [];
 
@@ -264,6 +309,9 @@ export async function getActiveServices(): Promise<ServiceCardItem[]> {
  * y las mapea por `section_key` con fallback por campo hacia `src/utils/data.ts`.
  */
 export async function getPublishedSections(): Promise<LandingSectionsData> {
+  const siteStatus = await getSiteStatus();
+  if (siteStatus.suspended) return defaultLandingSections;
+
   const client = getIkedaClient();
   if (!client) return defaultLandingSections;
 
@@ -561,6 +609,9 @@ function mapLocalArticle(entry: CollectionEntry<"blog">): MergedBlogPost {
  * Si un `slug` existe en ambos, prevalece `content-api`.
  */
 export async function getMergedBlogPosts(): Promise<MergedBlogPost[]> {
+  const siteStatus = await getSiteStatus();
+  if (siteStatus.suspended) return [];
+
   if (mergedBlogCache) return mergedBlogCache;
 
   mergedBlogCache = (async () => {

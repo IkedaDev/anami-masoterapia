@@ -1,9 +1,16 @@
 ---
 import Layout from '../../layouts/HomeLayout.astro';
 import BlogCard from '../../components/home/BlogCard.astro';
-import { getMergedBlogPosts, type MergedBlogPost } from '../../lib/ikeda';
+import {
+  getMergedBlogPosts,
+  getSiteStatus,
+  type MergedBlogPost,
+} from '../../lib/ikeda';
 
 export async function getStaticPaths() {
+  const { suspended } = await getSiteStatus();
+  if (suspended) return [];
+
   const posts = await getMergedBlogPosts();
   return posts.map((post) => {
     const others = posts.filter((p) => p.slug !== post.slug);

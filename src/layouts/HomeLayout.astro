@@ -5,6 +5,8 @@ import GoogleAnalitycs from '../components/GoogleAnalitycs.astro';
 import Navbar from '../components/home/Navbar.astro';
 import Footer from '../components/home/Footer.astro';
 import WhatsappButton from '../components/home/WhatsappButton.astro';
+import ServiceUnavailable from '../components/ServiceUnavailable.astro';
+import { getSiteStatus } from '../lib/ikeda';
 
 // Sistema de diseño internalizado
 import '../styles/main.scss';
@@ -37,6 +39,9 @@ const {
     article,
 } = Astro.props;
 
+const siteStatus = await getSiteStatus();
+const isSuspended = siteStatus.suspended === true;
+
 const whatsappPhone = toWhatsappPhone(contactPhone);
 const telephone = toTelPhone(contactPhone);
 
@@ -52,28 +57,43 @@ const navLinks = [
 
 <!doctype html>
 <html lang="es">
-	<head>
-        <GoogleAnalitycs />
-        <SeoHead
-            title={title}
-            description={description}
-            image={image}
-            imageAlt={imageAlt}
-            canonicalURL={canonicalURL}
-            noindex={noindex}
-            telephone={telephone}
-            article={article}
-        />
-	</head>
-	<body>
-        <Navbar logo="Anami Masoterapia" links={navLinks} />
-        
-        <main>
-		    <slot />
-        </main>
-     
-        <Footer text="© 2025 Anami Masoterapia. Temuco, Chile." />
-        <WhatsappButton phone={whatsappPhone} />
+	{isSuspended ? (
+		<>
+			<head>
+				<meta charset="UTF-8" />
+				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+				<meta name="robots" content="noindex, nofollow" />
+				<title>Sitio web fuera de servicio</title>
+			</head>
+			<body>
+				<ServiceUnavailable />
+			</body>
+		</>
+	) : (
+		<>
+			<head>
+				<GoogleAnalitycs />
+				<SeoHead
+					title={title}
+					description={description}
+					image={image}
+					imageAlt={imageAlt}
+					canonicalURL={canonicalURL}
+					noindex={noindex}
+					telephone={telephone}
+					article={article}
+				/>
+			</head>
+			<body>
+				<Navbar logo="Anami Masoterapia" links={navLinks} />
 
-        </body>
+				<main>
+					<slot />
+				</main>
+
+				<Footer text="© 2025 Anami Masoterapia. Temuco, Chile." />
+				<WhatsappButton phone={whatsappPhone} />
+			</body>
+		</>
+	)}
 </html>
