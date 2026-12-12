@@ -41,6 +41,10 @@ const {
 
 const siteStatus = await getSiteStatus();
 const isSuspended = siteStatus.suspended === true;
+const suspendedTitle =
+    siteStatus.reason === 'MAINTENANCE'
+        ? 'Sitio en mantenimiento'
+        : 'Sitio web fuera de servicio';
 
 const whatsappPhone = toWhatsappPhone(contactPhone);
 const telephone = toTelPhone(contactPhone);
@@ -63,10 +67,10 @@ const navLinks = [
 				<meta charset="UTF-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 				<meta name="robots" content="noindex, nofollow" />
-				<title>Sitio web fuera de servicio</title>
+				<title>{suspendedTitle}</title>
 			</head>
 			<body>
-				<ServiceUnavailable />
+				<ServiceUnavailable reason={siteStatus.reason} />
 			</body>
 		</>
 	) : (

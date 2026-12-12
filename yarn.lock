@@ -492,10 +492,10 @@
   resolved "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.25.12.tgz"
   integrity sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA==
 
-"@ikedadev/sdk@^0.1.1":
-  version "0.1.1"
-  resolved "https://npm.pkg.github.com/download/@ikedadev/sdk/0.1.1/35560689da6b6709384caa4cf519c1de13662220#35560689da6b6709384caa4cf519c1de13662220"
-  integrity sha512-hr9GjBXQ7aMMs0EuyH4l4tsqpQfmrs+jHWiebpeD5GiTODdgCiJzZV56UdQd/n82SIEKfXCFryMFrwzn3fY64g==
+"@ikedadev/sdk@^0.1.2":
+  version "0.1.2"
+  resolved "https://npm.pkg.github.com/download/@ikedadev/sdk/0.1.2/87745648fb3ac1fc2d1d66fb6a28086d543b4239#87745648fb3ac1fc2d1d66fb6a28086d543b4239"
+  integrity sha512-CvqlOyGnEo431mqevK5MvEpNOSLzvnSGSnIuNSiGhPuf4rEPKFvoerS4sD55kNP1s7SKxXL8B3HUz09eS5u/gw==
 
 "@img/colour@^1.0.0":
   version "1.0.0"
