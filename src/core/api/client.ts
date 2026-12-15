@@ -1,19 +1,37 @@
 // src/core/api/client.ts
+// Cliente HTTP público del navegador para anami-backend (solo lectura de disponibilidad).
 
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.PUBLIC_API_URL || "http://localhost:4001/v1",
+  BASE_URL: (
+    import.meta.env.PUBLIC_API_URL || "http://localhost:3000/v1"
+  ).replace(/\/$/, ""),
   HEADERS: {
-    "Content-Type": "application/json",
     Accept: "application/json",
   },
 };
 
+export interface ApiGetOptions {
+  params?: Record<string, string | undefined>;
+  signal?: AbortSignal;
+}
+
 export const apiClient = {
   get: async <T>(
     endpoint: string,
-    params?: Record<string, string>
+    paramsOrOptions?: Record<string, string> | ApiGetOptions
   ): Promise<T> => {
     const url = new URL(`${API_CONFIG.BASE_URL}${endpoint}`);
+
+    const isOptionsObject =
+      paramsOrOptions !== undefined &&
+      ("params" in paramsOrOptions || "signal" in paramsOrOptions);
+
+    const params = isOptionsObject
+      ? (paramsOrOptions as ApiGetOptions).params
+      : (paramsOrOptions as Record<string, string> | undefined);
+    const signal = isOptionsObject
+      ? (paramsOrOptions as ApiGetOptions).signal
+      : undefined;
 
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -24,6 +42,7 @@ export const apiClient = {
     const response = await fetch(url.toString(), {
       method: "GET",
       headers: API_CONFIG.HEADERS,
+      signal,
     });
 
     if (!response.ok) {
@@ -31,20 +50,6 @@ export const apiClient = {
       throw new Error(`API Error (${response.status}): ${errorBody}`);
     }
 
-    return await response.json();
-  },
-
-  post: async <T>(endpoint: string, body: any): Promise<T> => {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${endpoint}`, {
-      method: "POST",
-      headers: API_CONFIG.HEADERS,
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error (${response.status})`);
-    }
-
-    return await response.json();
+    return (await response.json()) as T;
   },
 };

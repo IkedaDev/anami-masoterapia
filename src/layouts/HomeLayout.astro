@@ -1,16 +1,53 @@
 ---
 // src/layouts/Layout.astro
-import SeoHead from '../components/SeoHead.astro';
+import SeoHead, { type ArticleSeoMeta } from '../components/SeoHead.astro';
 import GoogleAnalitycs from '../components/GoogleAnalitycs.astro';
 import Navbar from '../components/home/Navbar.astro';
 import Footer from '../components/home/Footer.astro';
 import WhatsappButton from '../components/home/WhatsappButton.astro';
+import ServiceUnavailable from '../components/ServiceUnavailable.astro';
+import { getSiteStatus } from '../lib/ikeda';
 
-// Importamos el CSS de la nueva librería v1.3.0
-import '@ikedadev/anami-ui/dist/anami.css'; 
+// Sistema de diseño internalizado
+import '../styles/main.scss';
 import '../styles/global.css';
+import {
+    defaultLandingSections,
+    toTelPhone,
+    toWhatsappPhone,
+} from '../utils/data';
 
-const { title, description, image, imageAlt } = Astro.props;
+interface Props {
+    title: string;
+    description: string;
+    image?: string;
+    imageAlt?: string;
+    canonicalURL?: string;
+    noindex?: boolean;
+    contactPhone?: string;
+    article?: ArticleSeoMeta;
+}
+
+const {
+    title,
+    description,
+    image,
+    imageAlt,
+    canonicalURL,
+    noindex,
+    contactPhone = defaultLandingSections.contact.phone,
+    article,
+} = Astro.props;
+
+const siteStatus = await getSiteStatus();
+const isSuspended = siteStatus.suspended === true;
+const suspendedTitle =
+    siteStatus.reason === 'MAINTENANCE'
+        ? 'Sitio en mantenimiento'
+        : 'Sitio web fuera de servicio';
+
+const whatsappPhone = toWhatsappPhone(contactPhone);
+const telephone = toTelPhone(contactPhone);
 
 const navLinks = [
     { text: "Inicio", href: "/#inicio" },
@@ -24,19 +61,43 @@ const navLinks = [
 
 <!doctype html>
 <html lang="es">
-	<head>
-        <GoogleAnalitycs />
-        <SeoHead title={title} description={description} image={image} imageAlt={imageAlt} />
-	</head>
-	<body>
-        <Navbar logo="Anami Masoterapia" links={navLinks} />
-        
-        <main>
-		    <slot />
-        </main>
-     
-        <Footer text="© 2025 Anami Masoterapia. Temuco, Chile." />
-        <WhatsappButton phone="56963564897" />
+	{isSuspended ? (
+		<>
+			<head>
+				<meta charset="UTF-8" />
+				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+				<meta name="robots" content="noindex, nofollow" />
+				<title>{suspendedTitle}</title>
+			</head>
+			<body>
+				<ServiceUnavailable reason={siteStatus.reason} />
+			</body>
+		</>
+	) : (
+		<>
+			<head>
+				<GoogleAnalitycs />
+				<SeoHead
+					title={title}
+					description={description}
+					image={image}
+					imageAlt={imageAlt}
+					canonicalURL={canonicalURL}
+					noindex={noindex}
+					telephone={telephone}
+					article={article}
+				/>
+			</head>
+			<body>
+				<Navbar logo="Anami Masoterapia" links={navLinks} />
 
-        </body>
+				<main>
+					<slot />
+				</main>
+
+				<Footer text="© 2025 Anami Masoterapia. Temuco, Chile." />
+				<WhatsappButton phone={whatsappPhone} />
+			</body>
+		</>
+	)}
 </html>
